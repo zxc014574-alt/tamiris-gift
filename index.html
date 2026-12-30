@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d16">
+<title>Для тебя ❤️‍🩹</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#080808;color:white;font-family:Arial,sans-serif;overflow-x:hidden}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+@keyframes appear{from{opacity:0;transform:scale(1.05)}to{opacity:1;transform:scale(1)}}
+@keyframes pulse{50%{transform:scale(1.25)}}
+
+/* TERMINAL */
+#terminal{position:fixed;inset:0;background:#030504;z-index:100;padding:25px;display:flex;flex-direction:column;justify-content:center;font-family:monospace}
+.terminal-title{color:#00ff88;margin-bottom:35px;font-size:13px;letter-spacing:2px}
+.terminal-text{color:#00ff88;font-size:16px;line-height:2;text-shadow:0 0 8px #00ff88}
+.input-line{display:flex;gap:10px;margin-top:15px;color:#00ff88;align-items:center}
+#dateInput{background:transparent;border:0;outline:0;color:#00ff88;font:18px monospace;width:200px;caret-color:#00ff88}
+#log{color:#00ff88;margin-top:20px;font-size:13px;line-height:2}
+#startBtn{display:block;background:#00ff8810;color:#00ff88;border:1px solid #00ff88;padding:13px;margin-top:25px;width:190px;border-radius:5px;font-family:monospace;font-size:14px;box-shadow:0 0 15px #00ff8833}
+#startBtn:disabled{opacity:.35;cursor:not-allowed}
+
+/* GLASS */
+#glass{position:fixed;inset:0;z-index:200;display:none;pointer-events:none;overflow:hidden}
+.shard{position:absolute;inset:0;border:1px solid #ffffff99;background:linear-gradient(135deg,#ffffff88,#b8d9ff22 45%,#ffffff66,transparent);animation:glassFly 1.3s ease-in forwards}
+@keyframes glassFly{to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.4);opacity:0}}
+
+/* FIRST CARD */
+#card{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;background:radial-gradient(circle at 50% 20%,#54243d,transparent 55%),linear-gradient(145deg,#100d16,#25101d)}
+.photo-frame{width:min(85vw,340px);padding:10px;background:white;transform:rotate(-3deg);box-shadow:0 15px 60px #0008;animation:float 4s infinite ease-in-out}
+.photo-frame img{display:block;width:100%;max-height:55vh;object-fit:cover}
+@keyframes float{50%{transform:rotate(2deg) translateY(-9px)}}
+.message{margin-top:40px;font-size:22px;color:#ffe4ee;line-height:1.6;text-shadow:0 0 15px #ff719f}
+.heart{font-size:30px;margin-top:15px;animation:pulse 1.3s infinite}
+.jmyak,.secret-button{margin-top:28px;padding:15px 45px;border:1px solid #ff9cbd;border-radius:30px;background:linear-gradient(135deg,#ff6d9d,#a82e69);color:white;font-size:17px;box-shadow:0 0 25px #ff4d9155}
+
+/* MEMORIES */
+#memories{display:none;min-height:100vh;color:#49303c;background:linear-gradient(#fff2f7,#f7dce8 65%,#f9eaf0);font-family:Georgia,serif;overflow:hidden}
+.memories-inner{padding:45px 20px 0;max-width:650px;margin:auto}
+.hanging{display:flex;justify-content:center;align-items:flex-start;gap:10px;margin:0 auto 45px}
+.hanging-item{width:31%;max-width:155px;padding:7px 7px 18px;background:white;box-shadow:0 8px 20px #8a526a33;animation:hang 4s ease-in-out infinite;transform-origin:top center}
+.hanging-item:nth-child(2){margin-top:25px;animation-delay:-1s}
+.hanging-item:nth-child(3){animation-delay:-2s}
+.hanging-item img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+@keyframes hang{50%{transform:rotate(3deg)}}
+.thanks{text-align:center;font-size:clamp(23px,5vw,32px);line-height:1.5;margin:25px 0 70px;color:#a34c70}
+.memory-block{display:flex;align-items:center;gap:17px;margin-bottom:75px}
+.memory-block.reverse{flex-direction:row-reverse}
+.memory-photo{flex:0 0 43%;padding:7px 7px 14px;background:white;box-shadow:0 8px 25px #8e577033;transform:rotate(-3deg)}
+.memory-block.reverse .memory-photo{transform:rotate(3deg)}
+.memory-photo img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.memory-photo.clickable{cursor:pointer;transition:transform .3s}
+.memory-photo.clickable:active{transform:scale(.93)}
+.memory-text{flex:1;font-size:clamp(14px,3.5vw,18px);line-height:1.8;color:#694456}
+.reveal{opacity:0;transform:translateY(45px);transition:opacity .9s,transform .9s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.cloud-footer{position:relative;min-height:300px;margin-top:70px;padding:100px 20px 45px;text-align:center;background:linear-gradient(#f9eaf0,#dceeff);overflow:hidden}
+.cloud{position:absolute;background:white;border-radius:50%;filter:blur(2px);box-shadow:0 0 30px white}
+.c1{width:220px;height:90px;top:-35px;left:-40px}
+.c2{width:230px;height:100px;top:-40px;right:-60px}
+.c3{width:170px;height:75px;top:10px;left:35%}
+.last-message{position:relative;z-index:2;font-size:15px;line-height:2;color:#765c80;font-style:italic}
+
+/* HEART TRANSITION */
+#finalPage{display:none;position:fixed;inset:0;overflow:hidden;background:radial-gradient(circle,#51213e,#140d1b 75%);z-index:50}
+.flying-heart{position:absolute;bottom:-50px;font-size:25px;animation:flyHeart var(--duration) linear forwards;pointer-events:none}
+@keyframes flyHeart{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translate(var(--drift),-120vh) rotate(var(--rotation)) scale(1.5);opacity:0}}
+
+/* QUIZ */
+#quizPage{display:none;min-height:100vh;padding:45px 20px;background:radial-gradient(circle at top,#51263e,#170e1d 70%);color:#ffe5ef}
+.quiz-inner{max-width:550px;margin:auto}
+.quiz-heading{text-align:center;font-size:25px;margin-bottom:35px;color:#ffb9d5;line-height:1.5}
+.quiz-heading small{font-size:15px}
+.question{background:#ffffff0b;border:1px solid #ffffff20;border-radius:18px;padding:18px;margin-bottom:22px;box-shadow:0 8px 25px #0003}
+.question h3{font-size:17px;margin-bottom:15px;line-height:1.5}
+.answer{display:flex;align-items:center;gap:12px;padding:11px;margin:7px 0;border-radius:10px;background:#ffffff09;cursor:pointer;font-size:15px}
+.answer input{width:19px;height:19px;accent-color:#ff75a9;flex-shrink:0}
+.answer:has(input:checked){background:#ff75a925;border:1px solid #ff91bb}
+.quiz-submit{width:100%;padding:16px;border:0;border-radius:30px;background:linear-gradient(135deg,#ff78a9,#a72f70);color:white;font-size:17px;margin-top:10px}
+.quiz-error{text-align:center;color:#ffabc9;margin:18px 0;line-height:1.6}
+
+/* RESULT */
+#resultPage{display:none;min-height:100vh;padding:40px 22px;background:radial-gradient(circle at top,#ffe1ee,#f4c6dc 65%,#d9b5d4);color:#873e65;text-align:center;font-family:Georgia,serif;animation:appear 1s}
+.result-photo{width:min(80vw,350px);margin:35px auto;padding:10px;background:white;box-shadow:0 15px 40px #873e6544;transform:rotate(-2deg)}
+.result-photo img{width:100%;display:block}
+.result-text{font-size:22px;line-height:1.7;margin:25px auto}
+.teacher{margin-top:40px;font-size:18px;font-weight:bold}
+.teacher img{display:block;width:105px;margin:15px auto;border-radius:10px}
+
+/* PASSWORD */
+#passwordPage{display:none;min-height:100vh;padding:45px 22px;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at top,#54243d,#170d1d 75%);color:#ffe5ef;font-family:Georgia,serif;animation:appear 1s}
+.password-photo{width:min(75vw,310px);padding:9px;background:white;box-shadow:0 15px 45px #0005;transform:rotate(-2deg);margin-bottom:35px}
+.password-photo img{display:block;width:100%}
+#passwordPage h2{font-size:28px;color:#ffc4dc;margin-bottom:20px}
+#secretPassword{width:220px;padding:15px;text-align:center;border:1px solid #ff9cbd;border-radius:15px;outline:none;background:#ffffff12;color:white;font-size:22px;letter-spacing:8px}
+#secretPassword::placeholder{color:#d3a8bc;letter-spacing:1px;font-size:14px}
+.secret-button{margin-top:22px;padding:14px 35px;font-size:16px}
+#passwordHint{display:none;margin-top:22px;max-width:320px;color:#ffb8d1;line-height:1.7;font-size:15px}
+#passwordSuccess{display:none;max-width:340px;margin-top:25px;color:#ffc6df;font-size:18px;line-height:1.7;animation:appear 1s}
+
+/* FINAL LETTER */
+#lastPage{display:none;min-height:100vh;padding:40px 22px 65px;background:radial-gradient(circle at top,#ffe3ef,#f5c9dc 60%,#e2c4dc);color:#874665;text-align:center;font-family:Georgia,serif;animation:appear 1s}
+.last-photo{width:min(85vw,350px);padding:10px;margin:20px auto 35px;background:white;box-shadow:0 15px 40px #873e6544;transform:rotate(-2deg)}
+.last-photo img{display:block;width:100%}
+.last-letter{max-width:520px;margin:auto;font-size:clamp(17px,4.2vw,21px);line-height:1.9;white-space:pre-line}
+.final-heart{margin-top:30px;font-size:40px;animation:pulse 1.5s infinite}
+@media(max-width:380px){.memory-block{gap:12px}.memory-photo{flex-basis:40%}.memory-text{font-size:13px;line-height:1.65}.question{padding:14px}}
+</style>
+</head>
+<body>
+
+<div id="terminal">
+ <div class="terminal-title">█ SYSTEM ACCESS // PRIVATE SERVER</div>
+ <div class="terminal-text">
+  &gt; Инициализация системы...<br>
+  &gt; Проверка доступа...<br><br>
+  Введите дату нашей встречи ДД.ММ.ГГ
+ </div>
+ <div class="input-line">
+  &gt;
+  <input id="dateInput" type="text" placeholder="ДД.ММ.ГГ" maxlength="8" autocomplete="off" inputmode="numeric">
+ </div>
+ <div id="log"></div>
+ <button id="startBtn" type="button" onclick="hack()" disabled>[ ПОДТВЕРДИТЬ ]</button>
+</div>
+
+<div id="glass"></div>
+
+<div id="card">
+ <div class="photo-frame"><img src="images/img1.png" alt="Фото"></div>
+ <div class="message">Приветули❤️‍🩹<br>жмякай снизу ↓</div>
+ <div class="heart">💗</div>
+ <button class="jmyak" onclick="openMemories()">Жмяк</button>
+</div>
+
+<div id="memories">
+ <div class="memories-inner">
+  <div class="hanging reveal">
+   <div class="hanging-item"><img src="images/img2.png" alt="Фото 2"></div>
+   <div class="hanging-item"><img src="images/img3.png" alt="Фото 3"></div>
+   <div class="hanging-item"><img src="images/img4.png" alt="Фото 4"></div>
+  </div>
+  <div class="thanks reveal">Спасибо тебе за все моя любимая❤️‍🩹</div>
+  <div class="memory-block reveal">
+   <div class="memory-photo clickable" onclick="openFinalPage()"><img src="images/img5.png" alt="Фото 5"></div>
+   <div class="memory-text">Люблю тебя❤️‍🩹 спасибо что ты есть, и благодарю тебя за все моменты. Я был рад с тобой познакомиться с самого начала❤️</div>
+  </div>
+  <div class="memory-block reverse reveal">
+   <div class="memory-photo"><img src="images/img6.png" alt="Фото 6"></div>
+   <div class="memory-text">Спасибо за то что полюбила меня таким какой я есть❤️‍🩹 Спасибо за то что проводила со мной время даже когда была занята❤️</div>
+  </div>
+  <div class="memory-block reveal">
+   <div class="memory-photo"><img src="images/img7.png" alt="Фото 7"></div>
+   <div class="memory-text">Я счастлив что этот новый год проведу с тобой❤️‍🩹 и надеюсь мы справимся со всеми проблемами вместе, люблю тебя❤️‍🩹</div>
+  </div>
+ </div>
+ <div class="cloud-footer reveal">
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="last-message">если хочешь попасть на следующую страницу нажми на фото в котором Гоку и Чичи смотрят друг на друга</div>
+ </div>
+</div>
+
+<div id="finalPage"></div>
+
+<div id="quizPage">
+ <div class="quiz-inner">
+  <h1 class="quiz-heading">Сейчас будут вопросы<br><small>(извини если много ❤️)</small></h1>
+  <form id="quizForm">
+   <div class="question">
+    <h3>1. Какой мой любимый цвет?</h3>
+    <label class="answer"><input type="radio" name="q1" value="red">красный ❤️</label>
+    <label class="answer"><input type="radio" name="q1" value="green">зелёный</label>
+    <label class="answer"><input type="radio" name="q1" value="orange">оранжевый</label>
+   </div>
+   <div class="question">
+    <h3>2. Какого цвета мои глаза?</h3>
+    <label class="answer"><input type="radio" name="q2" value="brown">карие ❤️</label>
+    <label class="answer"><input type="radio" name="q2" value="blue">голубые</label>
+    <label class="answer"><input type="radio" name="q2" value="green">зелёные</label>
+   </div>
+   <div class="question">
+    <h3>3. Кому я ставлю сердечки на каждое сообщение?</h3>
+    <label class="answer"><input type="radio" name="q3" value="tamiris">Любимой Тамирис ❤️</label>
+    <label class="answer"><input type="radio" name="q3" value="ronaldo">Роналду</label>
+    <label class="answer"><input type="radio" name="q3" value="others">Другим девушкам</label>
+   </div>
+   <div class="question">
+    <h3>4. Кому милые сообщения?</h3>
+    <label class="answer"><input type="radio" name="q4" value="others">Другим девушкам</label>
+    <label class="answer"><input type="radio" name="q4" value="tamiris">Моей Тамирис ❤️</label>
+    <label class="answer"><input type="radio" name="q4" value="spiderman">Человеку Пауку</label>
+   </div>
+   <div class="question">
+    <h3>5. Кто моя любимая девушка?</h3>
+    <label class="answer"><input type="radio" name="q5" value="tamiris1">Тамирис ❤️</label>
+    <label class="answer"><input type="radio" name="q5" value="tamiris2">Тамирис ❤️</label>
+    <label class="answer"><input type="radio" name="q5" value="tamiris3">Тамирис ❤️</label>
+   </div>
+   <div id="quizError" class="quiz-error"></div>
+   <button type="submit" class="quiz-submit">Проверить ответы ❤️</button>
+  </form>
+ </div>
+</div>
+
+<div id="resultPage">
+ <div class="result-photo"><img src="images/img8.png" alt="Сюрприз"></div>
+ <div class="result-text">Твоя оценка 5/5, я бы сказал как ты❤️ но ты 10/10</div>
+ <div class="teacher">Математичка:
+  <img src="images/img9.png" alt="Математичка">
+  <button class="jmyak" onclick="openPasswordPage()">Дальше ❤️</button>
+ </div>
+</div>
+
+<div id="passwordPage">
+ <div class="password-photo"><img src="images/img10.png" alt="Секретное фото"></div>
+ <h2>Пароль</h2>
+ <input id="secretPassword" type="password" inputmode="numeric" maxlength="4" placeholder="Введи пароль" autocomplete="off">
+ <button class="secret-button" onclick="checkPassword()">Проверить ❤️</button>
+ <div id="passwordHint"></div>
+ <div id="passwordSuccess">
+  Ну конечно с первого раза, кто бы сомневался в твоей гениальности❤️
+  <button class="secret-button" onclick="openLastPage()">Перейти ❤️</button>
+ </div>
+</div>
+
+<div id="lastPage">
+ <div class="last-photo"><img src="images/img11.png" alt="Для тебя"></div>
+ <div class="last-letter">Спасибо моя дорогая тебе за все еще раз❤️‍🩹
+
+Ты для меня многое значишь, и мне хочется больше времени проводить с тобой❤️
+
+Люблю тебя❤️‍🩹❤️
+
+Этот сайт я сделал за пару часов и начал делать где то 3 дня назад, 10% тут мне помог Чат Джпт так как были проблемы с сайтом он то ее запускался и т.д.
+
+Короче рад был сделать эту мини открытку❤️‍🩹</div>
+ <div class="final-heart">❤️‍🩹</div>
+</div>
+
+<script>
+const input=document.getElementById("dateInput");
+const log=document.getElementById("log");
+const startBtn=document.getElementById("startBtn");
+
+input.addEventListener("input",()=>{
+ const digits=input.value.replace(/\D/g,"").slice(0,6);
+ let formatted=digits;
+ if(digits.length>2)formatted=digits.slice(0,2)+"."+digits.slice(2);
+ if(digits.length>4)formatted=digits.slice(0,2)+"."+digits.slice(2,4)+"."+digits.slice(4);
+ input.value=formatted;
+ startBtn.disabled=!/^\d{2}\.\d{2}\.\d{2}$/.test(formatted);
+ log.innerHTML="";
+});
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!startBtn.disabled)hack();
+});
+
+let hacking=false;
+function hack(){
+ if(hacking)return;
+ if(input.value!=="31.10.26"){
+  log.innerHTML="&gt; ACCESS DENIED ❌<br>&gt; Неверная дата! Попробуйте ещё раз.";
+  input.value="";
+  startBtn.disabled=true;
+  input.focus();
+  return;
+ }
+ hacking=true;
+ input.disabled=true;
+ startBtn.disabled=true;
+ const messages=[
+  "&gt; CONNECTING TO PRIVATE SERVER...",
+  "&gt; ACCESSING MEMORY DATABASE...",
+  "&gt; SEARCHING FOR SPECIAL PERSON...",
+  "&gt; LOVE_PROTOCOL.EXE FOUND",
+  "&gt; ACCESS GRANTED ❤️",
+  "&gt; WELCOME..."
+ ];
+ let i=0;
+ const timer=setInterval(()=>{
+  log.innerHTML+="<br>"+messages[i];
+  i++;
+  if(i>=messages.length){
+   clearInterval(timer);
+   setTimeout(breakGlass,600);
+  }
+ },650);
+}
+
+function breakGlass(){
+ const glass=document.getElementById("glass");
+ glass.innerHTML="";
+ glass.style.display="block";
+ for(let i=0;i<18;i++){
+  const shard=document.createElement("div");
+  shard.className="shard";
+  const a=Math.random()*100,b=Math.random()*100,c=Math.random()*100,d=Math.random()*100;
+  shard.style.clipPath=`polygon(50% 50%,${a}% ${b}%,${c}% ${d}%,${Math.random()*100}% ${Math.random()*100}%)`;
+  shard.style.setProperty("--x",(Math.random()*900-450)+"px");
+  shard.style.setProperty("--y",(Math.random()*900-450)+"px");
+  shard.style.setProperty("--r",(Math.random()*180-90)+"deg");
+  glass.appendChild(shard);
+ }
+ setTimeout(()=>{
+  document.getElementById("terminal").style.display="none";
+  glass.style.display="none";
+  glass.innerHTML="";
+  document.getElementById("card").style.display="flex";
+ },1350);
+}
+
+const observer=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{
+  if(entry.isIntersecting){
+   entry.target.classList.add("visible");
+   observer.unobserve(entry.target);
+  }
+ });
+},{threshold:0.12});
+
+function openMemories(){
+ document.getElementById("card").style.display="none";
+ document.getElementById("memories").style.display="block";
+ document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
+ window.scrollTo(0,0);
+}
+
+let heartTimer=null;
+function openFinalPage(){
+ if(heartTimer)return;
+ const page=document.getElementById("finalPage");
+ page.innerHTML="";
+ page.style.display="block";
+ document.getElementById("memories").style.display="none";
+ window.scrollTo(0,0);
+ let count=0;
+ heartTimer=setInterval(()=>{
+  const heart=document.createElement("div");
+  heart.className="flying-heart";
+  const hearts=["❤️","💗","💕","💖","💞","❤️‍🩹"];
+  heart.innerText=hearts[Math.floor(Math.random()*hearts.length)];
+  heart.style.left=Math.random()*100+"vw";
+  heart.style.setProperty("--drift",(Math.random()*500-250)+"px");
+  heart.style.setProperty("--rotation",(Math.random()*360-180)+"deg");
+  heart.style.setProperty("--duration",(2+Math.random()*3)+"s");
+  page.appendChild(heart);
+  setTimeout(()=>heart.remove(),5500);
+  count++;
+  if(count>=35){
+   clearInterval(heartTimer);
+   heartTimer=null;
+   setTimeout(()=>{
+    page.style.display="none";
+    document.getElementById("quizPage").style.display="block";
+    window.scrollTo(0,0);
+   },1500);
+  }
+ },100);
+}
+
+document.getElementById("quizForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const answers=["red","brown","tamiris","tamiris"];
+ let correct=0;
+ for(let i=1;i<=4;i++){
+  const selected=document.querySelector(`input[name="q${i}"]:checked`);
+  if(!selected){
+   document.getElementById("quizError").innerText="Ответь сначала на все вопросы ❤️";
+   return;
+  }
+  if(selected.value===answers[i-1])correct++;
+ }
+ const last=document.querySelector('input[name="q5"]:checked');
+ if(!last){
+  document.getElementById("quizError").innerText="Остался последний вопрос ❤️";
+  return;
+ }
+ if(last.value.startsWith("tamiris"))correct++;
+ if(correct===5){
+  document.getElementById("quizPage").style.display="none";
+  document.getElementById("resultPage").style.display="block";
+  window.scrollTo(0,0);
+ }else{
+  document.getElementById("quizError").innerText="Упс! Не все ответы правильные 😂 Попробуй ещё раз!";
+ }
+});
+
+function openPasswordPage(){
+ document.getElementById("resultPage").style.display="none";
+ const page=document.getElementById("passwordPage");
+ page.style.display="flex";
+ document.getElementById("secretPassword").value="";
+ document.getElementById("passwordHint").style.display="none";
+ document.getElementById("passwordSuccess").style.display="none";
+ window.scrollTo(0,0);
+}
+
+function checkPassword(){
+ const password=document.getElementById("secretPassword").value;
+ const hint=document.getElementById("passwordHint");
+ const success=document.getElementById("passwordSuccess");
+ const correctPassword="3110";
+ if(password===correctPassword){
+  hint.style.display="none";
+  success.style.display="block";
+ }else{
+  hint.innerText="Не-а ❤️ Попробуй вспомнить ещё раз!";
+  hint.style.display="block";
+  success.style.display="none";
+ }
+}
+
+document.getElementById("secretPassword").addEventListener("keydown",e=>{
+ if(e.key==="Enter")checkPassword();
+});
+
+function openLastPage(){
+ document.getElementById("passwordPage").style.display="none";
+ document.getElementById("lastPage").style.display="block";
+ window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
